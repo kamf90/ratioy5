@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+ <head><script>window["__codeletBootstrap__"]=JSON.parse('{"A":"A","B":"20260701-23-dcbed8c"}');</script><script src="/_sdk/f432b76fb310b513.telemetry_sdk.js" integrity="sha512-9FJQ55EKmmqhyyik8BhrMVfm0+iYYfb8uOlRsjtkxJMEI97qOVEI4PnHohDjQAtvAep0IOEpdQ64eki0sz62ug=="></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ratio Practice Game</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+  body { font-family: 'Fredoka', sans-serif; }
+  .pop-in { animation: popIn 0.4s ease both; }
+  @keyframes popIn { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+  .shake { animation: shake 0.35s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+  .q-input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  button:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+  .keyboard-active { outline: 3px solid #7c3aed !important; border-color: #7c3aed !important; background-color: #f5f3ff !important; }
+</style>
+  <script src="/_sdk/0179d719c431a79e.data_sdk.js" type="text/javascript" integrity="sha512-OsRvJkI5GkC3MJQcgotQYotpzrMSX415GiKKgvYdxQEEkzD/fdchShO2FMSy0PJr/tiINMXOk5Vl2zAgg6bUiA=="></script>
+  <script src="/_sdk/0b3af1c300e720aa.resizing_sdk.js" type="text/javascript" integrity="sha512-nX1P6oXZmEY5wCI2lUVg3BwKu1cr0yi+ZpXgZ0Yn90vkSwvpmyzBMvOyD6VLJUtBwFI2dSrw1b6OvORxSggw3w=="></script>
+ </head>
+ <body data-template-id="__page-root" class="min-h-screen w-full py-8 px-4">
+  <div class="max-w-3xl mx-auto w-full">
+   <header data-template-id="header-section" class="canva-header text-center rounded-3xl p-6 mb-6 shadow-lg pop-in">
+    <h1 data-template-id="game-title" class="canva-text font-bold"></h1>
+    <p data-template-id="game-subtitle" class="canva-text mt-1"></p>
+   </header><!-- Score bar -->
+   <section aria-label="Score" class="flex flex-wrap items-center justify-between gap-3 mb-6 pop-in" style="animation-delay:.05s">
+    <div class="flex flex-wrap items-center gap-3">
+     <div data-template-id="score-panel" class="canva-panel flex items-center gap-2 rounded-2xl px-4 py-3 shadow">
+      <i data-lucide="trophy" style="width:22px;height:22px;color:#f59e0b"></i> <span data-template-id="score-label" class="canva-text font-semibold"></span> <span id="score-value" class="font-bold" aria-live="polite">0</span>
+     </div>
+     <div data-template-id="streak-panel" class="canva-panel flex items-center gap-2 rounded-2xl px-4 py-3 shadow">
+      <i data-lucide="flame" style="width:22px;height:22px;color:#ef4444"></i> <span data-template-id="streak-label" class="canva-text font-semibold"></span> <span id="streak-value" class="font-bold" aria-live="polite">0</span>
+     </div>
+    </div>
+    <div data-template-id="progress-panel" class="canva-panel rounded-2xl px-4 py-3 shadow">
+     <span id="progress-value" class="font-semibold" aria-live="polite">Round 1</span>
+    </div>
+   </section><!-- Main grid layout: Situation on left (sticky), Questions on right -->
+   <div class="grid grid-cols-1 md:grid-cols-5 gap-6 items-start"><!-- Left column: Situation card (sticky on wider screens) -->
+    <section data-template-id="situation-card" class="md:col-span-2 canva-card rounded-3xl p-6 shadow-lg pop-in md:sticky md:top-6" style="animation-delay:.1s">
+     <h2 data-template-id="situation-heading" class="canva-text font-semibold mb-3"></h2>
+     <div class="flex flex-col gap-4">
+      <div data-template-id="quantity-a-chip" class="canva-tag rounded-2xl p-4 shadow-sm">
+       <div class="flex items-center justify-between mb-2"><span id="qty-a-label" class="canva-text font-semibold uppercase tracking-wider text-xs opacity-75"></span> <span id="qty-a-text" class="font-medium text-sm hidden"></span>
+       </div>
+       <div id="qty-a-emojis" class="flex flex-wrap gap-1 text-3xl select-none" aria-hidden="true"></div>
+      </div>
+      <div data-template-id="quantity-b-chip" class="canva-tag rounded-2xl p-4 shadow-sm">
+       <div class="flex items-center justify-between mb-2"><span id="qty-b-label" class="canva-text font-semibold uppercase tracking-wider text-xs opacity-75"></span> <span id="qty-b-text" class="font-medium text-sm hidden"></span>
+       </div>
+       <div id="qty-b-emojis" class="flex flex-wrap gap-1 text-3xl select-none" aria-hidden="true"></div>
+      </div>
+     </div>
+    </section><!-- Right column: Questions list -->
+    <div class="md:col-span-3 space-y-4"><!-- Q1 Part to Part -->
+     <section data-template-id="q1-card" class="canva-card rounded-3xl p-5 shadow pop-in" style="animation-delay:.15s">
+      <h3 data-template-id="q1-title" id="q1-prompt" class="canva-text font-semibold mb-3"></h3><label data-template-id="q1-input-label" for="q1-input-left" class="canva-text block mb-1 font-medium"></label>
+      <div class="flex flex-wrap items-center gap-2">
+       <div class="flex items-center gap-2">
+        <input id="q1-input-left" type="text" readonly class="q-input w-20 rounded-xl border-2 border-gray-200 px-3 py-2 text-lg text-center font-bold bg-white cursor-pointer select-none" aria-label="First quantity ratio part"> <span class="text-2xl font-bold text-gray-400" aria-hidden="true">:</span> <input id="q1-input-right" type="text" readonly class="q-input w-20 rounded-xl border-2 border-gray-200 px-3 py-2 text-lg text-center font-bold bg-white cursor-pointer select-none" aria-label="Second quantity ratio part">
+       </div><button data-template-id="q1-check-btn" type="button" onclick="checkSingleQuestion('q1')" class="canva-button rounded-xl px-4 py-2 text-sm font-semibold shadow transition hover:brightness-105 active:scale-95 ml-auto"></button>
+      </div>
+      <p id="q1-feedback" class="mt-2 font-semibold h-5" aria-live="polite"></p>
+     </section><!-- Q4 Part to Part Reversed -->
+     <section data-template-id="q4-card" class="canva-card rounded-3xl p-5 shadow pop-in" style="animation-delay:.18s">
+      <h3 data-template-id="q4-title" id="q4-prompt" class="canva-text font-semibold mb-3"></h3><label data-template-id="q4-input-label" for="q4-input-left" class="canva-text block mb-1 font-medium"></label>
+      <div class="flex flex-wrap items-center gap-2">
+       <div class="flex items-center gap-2">
+        <input id="q4-input-left" type="text" readonly class="q-input w-20 rounded-xl border-2 border-gray-200 px-3 py-2 text-lg text-center font-bold bg-white cursor-pointer select-none" aria-label="First quantity ratio part"> <span class="text-2xl font-bold text-gray-400" aria-hidden="true">:</span> <input id="q4-input-right" type="text" readonly class="q-input w-20 rounded-xl border-2 border-gray-200 px-3 py-2 text-lg text-center font-bold bg-white cursor-pointer select-none" aria-label="Second quantity ratio part">
+       </div><button data-template-id="q4-check-btn" type="button" onclick="checkSingleQuestion('q4')" class="canva-button rounded-xl px-4 py-2 text-sm font-semibold shadow transition hover:brightness-105 active:scale-95 ml-auto"></button>
+      </div>
+      <p id="q4-feedback" class="mt-2 font-semibold h-5" aria-live="polite"></p>
+     </section><!-- Q2 Part to Whole -->
+     <section data-template-id="q2-card" class="canva-card rounded-3xl p-5 shadow pop-in" style="animation-delay:.2s">
+      <h3 data-template-id="q2-title" id="q2-prompt" class="canva-text font-semibold mb-3"></h3><label data-template-id="q2-input-label" for="q2-input-left" class="canva-text block mb-1 font-medium"></label>
+      <div class="flex flex-wrap items-center gap-2">
+       <div class="flex items-center gap-2">
+        <input id="q2-input-left" type="text" readonly class="q-input w-20 rounded-xl border-2 border-gray-200 px-3 py-2 text-lg text-center font-bold bg-white cursor-pointer select-none" aria-label="First quantity ratio part"> <span class="text-2xl font-bold text-gray-400" aria-hidden="true">:</span> <input id="q2-input-right" type="text" readonly class="q-input w-20 rounded-xl border-2 border-gray-200 px-3 py-2 text-lg text-center font-bold bg-white cursor-pointer select-none" aria-label="Second quantity ratio part">
+       </div><button data-template-id="q2-check-btn" type="button" onclick="checkSingleQuestion('q2')" class="canva-button rounded-xl px-4 py-2 text-sm font-semibold shadow transition hover:brightness-105 active:scale-95 ml-auto"></button>
+      </div>
+      <p id="q2-feedback" class="mt-2 font-semibold h-5" aria-live="polite"></p>
+     </section><!-- Q3 Whole to Parts -->
+     <section data-template-id="q3-card" class="canva-card rounded-3xl p-5 shadow pop-in" style="animation-delay:.25s">
+      <h3 data-template-id="q3-title" id="q3-prompt" class="canva-text font-semibold mb-3"></h3><label data-template-id="q3-input-label" for="q3-input-left" class="canva-text block mb-1 font-medium"></label>
+      <div class="flex flex-wrap items-center gap-2">
+       <div class="flex items-center gap-2">
+        <input id="q3-input-left" type="text" readonly class="q-input w-20 rounded-xl border-2 border-gray-200 px-3 py-2 text-lg text-center font-bold bg-white cursor-pointer select-none" aria-label="First quantity ratio part"> <span class="text-2xl font-bold text-gray-400" aria-hidden="true">:</span> <input id="q3-input-right" type="text" readonly class="q-input w-20 rounded-xl border-2 border-gray-200 px-3 py-2 text-lg text-center font-bold bg-white cursor-pointer select-none" aria-label="Second quantity ratio part">
+       </div><button data-template-id="q3-check-btn" type="button" onclick="checkSingleQuestion('q3')" class="canva-button rounded-xl px-4 py-2 text-sm font-semibold shadow transition hover:brightness-105 active:scale-95 ml-auto"></button>
+      </div>
+      <p id="q3-feedback" class="mt-2 font-semibold h-5" aria-live="polite"></p>
+     </section>
+    </div>
+   </div><!-- Actions -->
+   <div class="flex flex-wrap gap-3 mt-6 justify-center">
+    <button data-template-id="check-button" type="button" onclick="checkAnswers()" class="canva-button inline-flex items-center gap-2 rounded-2xl px-6 py-3 font-semibold shadow-lg transition hover:brightness-105 active:scale-95"> <i data-lucide="check-circle" style="width:20px;height:20px"></i> <span id="check-btn-text">Check All</span> </button> <button data-template-id="next-button" type="button" onclick="newSituation()" class="canva-button inline-flex items-center gap-2 rounded-2xl px-6 py-3 font-semibold shadow-lg transition hover:brightness-105 active:scale-95"> <i data-lucide="refresh-cw" style="width:20px;height:20px"></i> <span id="next-btn-text">New Situation</span> </button>
+   </div><!-- Floating Number Pad Keyboard Overlay/Drawer -->
+   <div id="keyboard-container" class="hidden fixed inset-x-0 bottom-0 z-50 p-4 bg-white/95 backdrop-blur-md shadow-2xl border-t border-purple-100 transition-all duration-300 transform translate-y-full md:inset-x-auto md:right-6 md:bottom-6 md:w-80 md:rounded-3xl md:border md:translate-y-0 md:opacity-0 md:pointer-events-none">
+    <div class="max-w-md mx-auto">
+     <div class="flex items-center justify-between mb-3">
+      <span data-template-id="keyboard-title" class="canva-text text-sm font-bold text-purple-800">Tap a Number (1-20)</span>
+      <div class="flex gap-2">
+       <button type="button" onclick="clearActiveInput()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1.5 rounded-xl transition font-semibold">Clear</button> <button type="button" onclick="hideKeyboard()" class="text-xs bg-purple-100 hover:bg-purple-200 text-purple-800 px-3 py-1.5 rounded-xl transition font-bold flex items-center gap-1"> Done <i data-lucide="check" style="width:14px;height:14px"></i> </button>
+      </div>
+     </div>
+     <div class="grid grid-cols-5 gap-2" id="keyboard-buttons-grid">
+      <!-- Dynamic generation of keys 1-20 -->
+     </div>
+    </div>
+   </div>
+   <p data-template-id="helper-text" class="canva-text text-center mt-6 opacity-80"></p>
+  </div>
+  <script src="/_sdk/6740099151a06780.editing_sdk.js" integrity="sha512-eSc5OWFJjK6fUpxViOKXm5ekJ3Gp5icgygsjPVz9Xzudb9TkX/uNdpqNHc63uN0PdxYE9+g8pZAHIib0FgE0Cw=="></script>
+  <script>
+  // ----- Game state -----
+  let A = 0, B = 0;        // the two quantities (1..11)
+  let q3IsB = false;       // whether question 3 is B to total (question 4 will be total to A)
+  let round = 1;
+  let score = 0;
+  let streak = 0;
+  const answered = { q1: false, q2: false, q3: false, q4: false };
+  const firstAttempt = { q1: true, q2: true, q3: true, q4: true };
+  const firstAttemptCorrect = { q1: false, q2: false, q3: false, q4: false };
+
+  // Track the active input element
+  let activeInput = null;
+
+  // Item nouns for flavour paired realistically with matching emojis [label, emoji]
+  const ITEMS = [
+    // [Item A text, Item A emoji, Item B text, Item B emoji, container]
+    ["red apples", "🍎", "green grapes", "🍇", "a fruit bowl"],
+    ["blue marbles", "🔵", "yellow marbles", "🟡", "a toy jar"],
+    ["playful cats", "🐱", "friendly dogs", "🐶", "a pet shelter"],
+    ["red roses", "🌹", "yellow sunflowers", "🌻", "a flower garden"],
+    ["soccer balls", "⚽", "tennis balls", "🎾", "a sports bag"],
+    ["wooden pencils", "✏️", "pink erasers", "🧼", "a pencil case"],
+    ["shiny gold coins", "🪙", "silver keys", "🔑", "a treasure chest"],
+    ["sweet oranges", "🍊", "sour lemons", "🍋", "a market crate"],
+    ["school boys", "👦", "school girls", "👧", "a classroom"],
+    ["chocolate cookies", "🍪", "blueberry muffins", "🧁", "a bakery display"]
+  ];
+  let current = ITEMS[0];
+
+  function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+  // Simplify a ratio x:y to lowest terms as a string "x:y"
+  function simplify(x, y) {
+    const g = gcd(x, y) || 1;
+    return (x / g) + ":" + (y / g);
+  }
+
+  // Normalize a user's typed answer to "x:y" using integers.
+  // Accepts formats like "3:5", "3/5", "3 to 5", "3 , 5". Returns null if invalid.
+  function normalize(raw) {
+    if (!raw) return null;
+    let s = raw.toLowerCase().trim();
+    s = s.replace(/\s*to\s*/g, ":").replace(/[\/,]/g, ":").replace(/\s+/g, "");
+    const parts = s.split(":");
+    if (parts.length !== 2) return null;
+    const a = Number(parts[0]);
+    const b = Number(parts[1]);
+    if (!Number.isFinite(a) || !Number.isFinite(b) || a <= 0 || b <= 0) return null;
+    if (!Number.isInteger(a) || !Number.isInteger(b)) return null;
+    return simplify(a, b);
+  }
+
+  // Compare a user answer to a target pair (target given as raw x,y).
+  function isCorrect(raw, tx, ty) {
+    const userNorm = normalize(raw);
+    if (!userNorm) return false;
+    return userNorm === simplify(tx, ty);
+  }
+
+  function newSituation() {
+    A = Math.floor(Math.random() * 10) + 1; // 1..10
+    B = Math.floor(Math.random() * 10) + 1; // 1..10
+    q3IsB = Math.random() < 0.5;
+    current = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+    round++;
+    document.getElementById("progress-value").textContent = "Round " + round;
+    
+    // Reset attempt states
+    Object.keys(firstAttempt).forEach(k => {
+      firstAttempt[k] = true;
+      firstAttemptCorrect[k] = false;
+    });
+
+    renderSituation();
+    resetQuestionsUI();
+    hideKeyboard();
+  }
+
+  function renderSituation() {
+    const [itemA, emojiA, itemB, emojiB, container] = current;
+    const whole = A + B;
+    
+    // Display names of the items as main labels instead of generic titles
+    document.getElementById("qty-a-label").textContent = itemA;
+    document.getElementById("qty-b-label").textContent = itemB;
+
+    // Render emojis according to quantities
+    const containerA = document.getElementById("qty-a-emojis");
+    const containerB = document.getElementById("qty-b-emojis");
+    
+    containerA.innerHTML = "";
+    containerB.innerHTML = "";
+    
+    for (let i = 0; i < A; i++) {
+      const span = document.createElement("span");
+      span.textContent = emojiA;
+      span.className = "inline-block transform hover:scale-125 transition cursor-default select-none";
+      span.style.animation = `popIn 0.35s ease both ${i * 0.02}s`;
+      containerA.appendChild(span);
+    }
+    
+    for (let i = 0; i < B; i++) {
+      const span = document.createElement("span");
+      span.textContent = emojiB;
+      span.className = "inline-block transform hover:scale-125 transition cursor-default select-none";
+      span.style.animation = `popIn 0.35s ease both ${i * 0.02}s`;
+      containerB.appendChild(span);
+    }
+
+    document.getElementById("q1-prompt").textContent =
+      "1. What is the ratio of " + itemA + " to " + itemB + "?";
+    document.getElementById("q4-prompt").textContent =
+      "2. What is the ratio of " + itemB + " to " + itemA + "?";
+    
+    if (q3IsB) {
+      document.getElementById("q2-prompt").textContent =
+        "3. What is the ratio of " + itemB + " to the total number of items?";
+      document.getElementById("q3-prompt").textContent =
+        "4. What is the ratio of the total number of items to " + itemA + "?";
+    } else {
+      document.getElementById("q2-prompt").textContent =
+        "3. What is the ratio of " + itemA + " to the total number of items?";
+      document.getElementById("q3-prompt").textContent =
+        "4. What is the ratio of the total number of items to " + itemB + "?";
+    }
+  }
+
+  function resetQuestionsUI() {
+    ["q1", "q2", "q3", "q4"].forEach(id => {
+      const inputL = document.getElementById(id + "-input-left");
+      const inputR = document.getElementById(id + "-input-right");
+      inputL.value = "";
+      inputR.value = "";
+      inputL.disabled = false;
+      inputR.disabled = false;
+      inputL.classList.remove("border-green-400", "border-red-400", "keyboard-active");
+      inputR.classList.remove("border-green-400", "border-red-400", "keyboard-active");
+      inputL.classList.add("border-gray-200");
+      inputR.classList.add("border-gray-200");
+      const fb = document.getElementById(id + "-feedback");
+      fb.textContent = "";
+      fb.className = "mt-2 font-semibold h-5";
+      answered[id] = false;
+    });
+  }
+
+  function setFeedback(id, ok, correctPair) {
+    const inputL = document.getElementById(id + "-input-left");
+    const inputR = document.getElementById(id + "-input-right");
+    const fb = document.getElementById(id + "-feedback");
+    
+    inputL.classList.remove("border-gray-200", "border-green-400", "border-red-400");
+    inputR.classList.remove("border-gray-200", "border-green-400", "border-red-400");
+    
+    if (ok) {
+      inputL.classList.add("border-green-400");
+      inputR.classList.add("border-green-400");
+      fb.textContent = "✓ Correct!";
+      fb.className = "mt-2 font-semibold h-5 text-green-600";
+      if (!answered[id]) { answered[id] = true; score++; updateScore(); }
+    } else {
+      inputL.classList.add("border-red-400");
+      inputR.classList.add("border-red-400");
+      inputL.classList.add("shake");
+      inputR.classList.add("shake");
+      setTimeout(() => {
+        inputL.classList.remove("shake");
+        inputR.classList.remove("shake");
+      }, 400);
+      fb.textContent = "✗ Incorrect. Try again!";
+      fb.className = "mt-2 font-semibold h-5 text-red-600";
+    }
+  }
+
+  function updateScore() {
+    document.getElementById("score-value").textContent = score;
+  }
+
+  function updateStreak(allCorrect) {
+    if (allCorrect) {
+      streak++;
+    } else {
+      streak = 0;
+    }
+    document.getElementById("streak-value").textContent = streak;
+  }
+
+  // Compare left and right values to target pair (target given as raw x,y).
+  // Now accepts both the simplified (simplest form) and the original unsimplified ratio.
+  function checkTwoPartAnswer(id, tx, ty) {
+    const leftVal = Number(document.getElementById(id + "-input-left").value.trim());
+    const rightVal = Number(document.getElementById(id + "-input-right").value.trim());
+    
+    if (!leftVal || !rightVal || leftVal <= 0 || rightVal <= 0 || !Number.isInteger(leftVal) || !Number.isInteger(rightVal)) {
+      return false;
+    }
+    
+    // Check if it matches simplest form OR matches the exact unsimplified numbers
+    const userSimplified = simplify(leftVal, rightVal);
+    const targetSimplified = simplify(tx, ty);
+    
+    return userSimplified === targetSimplified || (leftVal === tx && rightVal === ty);
+  }
+
+  function checkSingleQuestion(id) {
+    const whole = A + B;
+    let targetLeft = 0;
+    let targetRight = 0;
+    
+    if (id === "q1") {
+      targetLeft = A;
+      targetRight = B;
+    } else if (id === "q4") {
+      targetLeft = B;
+      targetRight = A;
+    } else if (id === "q2") {
+      targetLeft = q3IsB ? B : A;
+      targetRight = whole;
+    } else if (id === "q3") {
+      targetLeft = whole;
+      targetRight = q3IsB ? A : B;
+    }
+    
+    const ok = checkTwoPartAnswer(id, targetLeft, targetRight);
+    setFeedback(id, ok, simplify(targetLeft, targetRight));
+    
+    if (firstAttempt[id]) {
+      firstAttemptCorrect[id] = ok;
+      firstAttempt[id] = false;
+      
+      // If all 4 have been attempted for the first time this round
+      if (!firstAttempt.q1 && !firstAttempt.q2 && !firstAttempt.q3 && !firstAttempt.q4) {
+        const allCorrect = firstAttemptCorrect.q1 && firstAttemptCorrect.q2 && firstAttemptCorrect.q3 && firstAttemptCorrect.q4;
+        updateStreak(allCorrect);
+      }
+    }
+  }
+
+  function checkAnswers() {
+    checkSingleQuestion("q1");
+    checkSingleQuestion("q4");
+    checkSingleQuestion("q2");
+    checkSingleQuestion("q3");
+  }
+
+  // --- Keyboard Functionality ---
+  function initKeyboard() {
+    const grid = document.getElementById("keyboard-buttons-grid");
+    grid.innerHTML = "";
+    
+    // Generate buttons 1-20
+    for (let i = 1; i <= 20; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 active:scale-95 transition rounded-xl py-3 text-lg font-bold shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-400";
+      btn.textContent = i;
+      btn.onclick = () => selectNumber(i);
+      grid.appendChild(btn);
+    }
+    
+    // Add input focus listeners to trigger keyboard
+    const inputs = [];
+    ["q1", "q2", "q3", "q4"].forEach(id => {
+      inputs.push(document.getElementById(id + "-input-left"));
+      inputs.push(document.getElementById(id + "-input-right"));
+    });
+    
+    inputs.forEach(input => {
+      // Show keyboard when clicking / focus
+      input.addEventListener("click", (e) => {
+        e.stopPropagation();
+        activateInput(input);
+      });
+      input.addEventListener("focus", (e) => {
+        e.stopPropagation();
+        activateInput(input);
+      });
+    });
+
+    // Close keyboard when clicking outside
+    document.addEventListener("click", (e) => {
+      const keyboard = document.getElementById("keyboard-container");
+      if (keyboard && !keyboard.contains(e.target)) {
+        let clickedInput = false;
+        inputs.forEach(input => {
+          if (input.contains(e.target)) clickedInput = true;
+        });
+        if (!clickedInput) {
+          hideKeyboard();
+        }
+      }
+    });
+  }
+
+  function activateInput(input) {
+    if (input.disabled) return;
+    
+    // Remove previous active classes
+    document.querySelectorAll(".q-input").forEach(el => {
+      el.classList.remove("keyboard-active");
+    });
+    
+    activeInput = input;
+    input.classList.add("keyboard-active");
+    
+    // Show keyboard
+    const keyboard = document.getElementById("keyboard-container");
+    keyboard.classList.remove("hidden");
+    
+    // Slide in effect
+    setTimeout(() => {
+      keyboard.classList.remove("translate-y-full", "md:opacity-0", "md:pointer-events-none");
+    }, 10);
+  }
+
+  function selectNumber(num) {
+    if (!activeInput) return;
+    activeInput.value = num;
+    
+    // Trigger standard check / input classes updating if necessary
+    activeInput.classList.remove("border-red-400", "border-green-400");
+    activeInput.classList.add("border-gray-200");
+    
+    // Auto shift to the partner input if applicable for seamless double tapping!
+    const currentId = activeInput.id;
+    if (currentId.endsWith("-left")) {
+      const rightId = currentId.replace("-left", "-right");
+      const rightInput = document.getElementById(rightId);
+      if (rightInput && rightInput.value === "") {
+        // Short timeout for pleasant animation feel before shifting active input
+        setTimeout(() => {
+          if (activeInput === document.getElementById(currentId)) {
+            activateInput(rightInput);
+          }
+        }, 120);
+      }
+    }
+  }
+
+  function clearActiveInput() {
+    if (activeInput) {
+      activeInput.value = "";
+    }
+  }
+
+  function hideKeyboard() {
+    const keyboard = document.getElementById("keyboard-container");
+    if (keyboard) {
+      keyboard.classList.add("translate-y-full", "md:opacity-0", "md:pointer-events-none");
+      setTimeout(() => {
+        keyboard.classList.add("hidden");
+      }, 300);
+    }
+    if (activeInput) {
+      activeInput.classList.remove("keyboard-active");
+      activeInput = null;
+    }
+  }
+
+  // Initial render (round starts at 1; renderSituation without incrementing)
+  function init() {
+    A = Math.floor(Math.random() * 10) + 1;
+    B = Math.floor(Math.random() * 10) + 1;
+    q3IsB = Math.random() < 0.5;
+    current = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+    document.getElementById("progress-value").textContent = "Round 1";
+    renderSituation();
+    initKeyboard();
+    lucide.createIcons();
+  }
+
+  init();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a149905735b8d04c',t:'MTc4Mjk1MjQ1Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
